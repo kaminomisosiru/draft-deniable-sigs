@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>Post-Quantum Two-User Ring Signatures for Deniable Authentication</title>
+<meta content="Keitaro Hashimoto" name="author">
+<meta content="Shuichi Katsumata" name="author">
+<meta content="Thom Wiggers" name="author">
+<meta content="
+       This document specifies post-quantum two-user ring signature schemes for deniable authentication: FalconRS, built from Falcon, and MayoRS, built from MAYO. A sender signs a message for a ring that contains the public keys of the sender and of the recipient. The signature convinces the recipient that the sender signed the message. On the other hand, the signature does not convince a third party because the recipient could have produced the signature, thereby realizing deniable authentication. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="deniable ring signatures" name="keyword">
+<meta content="advanced primitives" name="keyword">
+<meta content="post-quantum cryptography" name="keyword">
+<meta content="draft-hashimoto-cfrg-deniable-sigs-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.9
+    pycountry 24.6.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
+-->
+<link href="draft-hashimoto-cfrg-deniable-sigs.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">PQ Two-User Ring Signatures</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Hashimoto, et al.</td>
+<td class="center">Expires 19 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Crypto Forum</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-hashimoto-cfrg-deniable-sigs-latest</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-16" class="published">16 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Informational</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-19">19 June 2027</time></dd>
+<dt class="label-authors">Authors:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">K. Hashimoto</div>
+<div class="org">AIST, Tokyo</div>
+</div>
+<div class="author">
+      <div class="author-name">S. Katsumata</div>
+<div class="org">PQShield</div>
+</div>
+<div class="author">
+      <div class="author-name">T. Wiggers</div>
+<div class="org">PQShield</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">Post-Quantum Two-User Ring Signatures for Deniable Authentication</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This document specifies post-quantum two-user ring signature schemes for deniable authentication: FalconRS, built from Falcon, and MayoRS, built from MAYO. A sender signs a message for a ring that contains the public keys of the sender and of the recipient. The signature convinces the recipient that the sender signed the message. On the other hand, the signature does not convince a third party because the recipient could have produced the signature, thereby realizing deniable authentication.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-about-this-document">
+<a href="#name-about-this-document" class="section-name selfRef">About This Document</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">
+        The latest revision of this draft can be found at <span><a href="https://keitaro-hashimoto.jp/draft-deniable-sigs/draft-hashimoto-cfrg-deniable-sigs.html">https://keitaro-hashimoto.jp/draft-deniable-sigs/draft-hashimoto-cfrg-deniable-sigs.html</a></span>.
+        Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-hashimoto-cfrg-deniable-sigs/">https://datatracker.ietf.org/doc/draft-hashimoto-cfrg-deniable-sigs/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">
+        Discussion of this document takes place on the
+        Crypto Forum Research Group mailing list (<span><a href="mailto:cfrg@ietf.org">mailto:cfrg@ietf.org</a></span>),
+        which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/cfrg">https://mailarchive.ietf.org/arch/browse/cfrg</a></span>.
+        Subscribe at <span><a href="https://www.ietf.org/mailman/listinfo/cfrg/">https://www.ietf.org/mailman/listinfo/cfrg/</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+<p id="section-note.1-4">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/kaminomisosiru/draft-deniable-sigs">https://github.com/kaminomisosiru/draft-deniable-sigs</a></span>.<a href="#section-note.1-4" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 19 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-definitions" class="internal xref">Conventions and Definitions</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1" class="keepWithNext"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-notation" class="internal xref">Notation</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-two-user-ring-signatures" class="internal xref">Two-User Ring Signatures</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-key-generation" class="internal xref">Key Generation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-signature-generation" class="internal xref">Signature Generation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-signature-verification" class="internal xref">Signature Verification</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-security-notions" class="internal xref">Security Notions</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-falconrs-a-falcon-based-two" class="internal xref">FalconRS: A Falcon-Based Two-User Ring Signature Scheme</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-parameters" class="internal xref">Parameters</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-notation-and-conventions-fo" class="internal xref">Notation and Conventions for FalconRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-procedures-imported-from-fa" class="internal xref">Procedures Imported from Falcon</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3.2.1">
+                    <p id="section-toc.1-1.5.2.3.2.1.1"><a href="#section-5.3.1" class="auto internal xref">5.3.1</a>.  <a href="#name-falconkeygen" class="internal xref">FalconKeygen</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3.2.2">
+                    <p id="section-toc.1-1.5.2.3.2.2.1"><a href="#section-5.3.2" class="auto internal xref">5.3.2</a>.  <a href="#name-hashtopoint" class="internal xref">HashToPoint</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3.2.3">
+                    <p id="section-toc.1-1.5.2.3.2.3.1"><a href="#section-5.3.3" class="auto internal xref">5.3.3</a>.  <a href="#name-ffsampling" class="internal xref">ffSampling</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3.2.4">
+                    <p id="section-toc.1-1.5.2.3.2.4.1"><a href="#section-5.3.4" class="auto internal xref">5.3.4</a>.  <a href="#name-encodepublickey" class="internal xref">EncodePublicKey</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
+                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-ring-ordering-and-hashing" class="internal xref">Ring Ordering and Hashing</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4.2.1">
+                    <p id="section-toc.1-1.5.2.4.2.1.1"><a href="#section-5.4.1" class="auto internal xref">5.4.1</a>.  <a href="#name-canonicalring" class="internal xref">CanonicalRing</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4.2.2">
+                    <p id="section-toc.1-1.5.2.4.2.2.1"><a href="#section-5.4.2" class="auto internal xref">5.4.2</a>.  <a href="#name-hashringmessage" class="internal xref">HashRingMessage</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.5">
+                <p id="section-toc.1-1.5.2.5.1"><a href="#section-5.5" class="auto internal xref">5.5</a>.  <a href="#name-preimage-sampling" class="internal xref">Preimage Sampling</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.6">
+                <p id="section-toc.1-1.5.2.6.1"><a href="#section-5.6" class="auto internal xref">5.6</a>.  <a href="#name-non-signer-contribution-sam" class="internal xref">Non-Signer Contribution Sampling</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.7">
+                <p id="section-toc.1-1.5.2.7.1"><a href="#section-5.7" class="auto internal xref">5.7</a>.  <a href="#name-key-generation-of-falconrs" class="internal xref">Key Generation of FalconRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.8">
+                <p id="section-toc.1-1.5.2.8.1"><a href="#section-5.8" class="auto internal xref">5.8</a>.  <a href="#name-signature-generation-of-fal" class="internal xref">Signature Generation of FalconRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.9">
+                <p id="section-toc.1-1.5.2.9.1"><a href="#section-5.9" class="auto internal xref">5.9</a>.  <a href="#name-signature-verification-of-f" class="internal xref">Signature Verification of FalconRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.10">
+                <p id="section-toc.1-1.5.2.10.1"><a href="#section-5.10" class="auto internal xref">5.10</a>. <a href="#name-correctness-of-falconrs" class="internal xref">Correctness of FalconRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.11">
+                <p id="section-toc.1-1.5.2.11.1"><a href="#section-5.11" class="auto internal xref">5.11</a>. <a href="#name-implementation-consideratio" class="internal xref">Implementation Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.11.2.1">
+                    <p id="section-toc.1-1.5.2.11.2.1.1"><a href="#section-5.11.1" class="auto internal xref">5.11.1</a>.  <a href="#name-numerical-arithmetic" class="internal xref">Numerical Arithmetic</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.11.2.2">
+                    <p id="section-toc.1-1.5.2.11.2.2.1"><a href="#section-5.11.2" class="auto internal xref">5.11.2</a>.  <a href="#name-signature-encoding" class="internal xref">Signature Encoding</a></p>
+</li>
+                </ul>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1">
+                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-unforgeability" class="internal xref">Unforgeability</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.2">
+                <p id="section-toc.1-1.6.2.2.1"><a href="#section-6.2" class="auto internal xref">6.2</a>.  <a href="#name-deniability" class="internal xref">Deniability</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.3">
+                <p id="section-toc.1-1.6.2.3.1"><a href="#section-6.3" class="auto internal xref">6.3</a>.  <a href="#name-side-channel-leakage" class="internal xref">Side-Channel Leakage</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.4">
+                <p id="section-toc.1-1.6.2.4.1"><a href="#section-6.4" class="auto internal xref">6.4</a>.  <a href="#name-randomness" class="internal xref">Randomness</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref"></a><a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1">
+                <p id="section-toc.1-1.9.2.1.1"><a href="#section-9.1" class="auto internal xref"></a><a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.2">
+                <p id="section-toc.1-1.9.2.2.1"><a href="#section-9.2" class="auto internal xref"></a><a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-mayors-a-mayo-based-two-use" class="internal xref">MayoRS: A MAYO-Based Two-User Ring Signature Scheme</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.1">
+                <p id="section-toc.1-1.10.2.1.1"><a href="#appendix-A.1" class="auto internal xref">A.1</a>.  <a href="#name-parameters-2" class="internal xref">Parameters</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.2">
+                <p id="section-toc.1-1.10.2.2.1"><a href="#appendix-A.2" class="auto internal xref">A.2</a>.  <a href="#name-hashing-in-mayors" class="internal xref">Hashing in MayoRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.3">
+                <p id="section-toc.1-1.10.2.3.1"><a href="#appendix-A.3" class="auto internal xref">A.3</a>.  <a href="#name-helper-functions" class="internal xref">Helper Functions</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.4">
+                <p id="section-toc.1-1.10.2.4.1"><a href="#appendix-A.4" class="auto internal xref">A.4</a>.  <a href="#name-key-generation-of-mayors" class="internal xref">Key Generation of MayoRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.5">
+                <p id="section-toc.1-1.10.2.5.1"><a href="#appendix-A.5" class="auto internal xref">A.5</a>.  <a href="#name-ring-validation" class="internal xref">Ring Validation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.6">
+                <p id="section-toc.1-1.10.2.6.1"><a href="#appendix-A.6" class="auto internal xref">A.6</a>.  <a href="#name-signature-generation-of-may" class="internal xref">Signature Generation of MayoRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.7">
+                <p id="section-toc.1-1.10.2.7.1"><a href="#appendix-A.7" class="auto internal xref">A.7</a>.  <a href="#name-signature-verification-of-m" class="internal xref">Signature Verification of MayoRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.8">
+                <p id="section-toc.1-1.10.2.8.1"><a href="#appendix-A.8" class="auto internal xref">A.8</a>.  <a href="#name-correctness-of-mayors" class="internal xref">Correctness of MayoRS</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.9">
+                <p id="section-toc.1-1.10.2.9.1"><a href="#appendix-A.9" class="auto internal xref">A.9</a>.  <a href="#name-signature-encoding-2" class="internal xref">Signature Encoding</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.10">
+                <p id="section-toc.1-1.10.2.10.1"><a href="#appendix-A.10" class="auto internal xref">A.10</a>. <a href="#name-security-of-mayors" class="internal xref">Security of MayoRS</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">Digital signature schemes are fundamental cryptographic primitives for authenticating messages and protocol participants. For example, Transport Layer Security (TLS) <span>[<a href="#RFC8446" class="cite xref">RFC8446</a>]</span> uses digital signatures to authenticate servers and, when client authentication is employed, clients.  Messaging Layer Security (MLS) <span>[<a href="#RFC9420" class="cite xref">RFC9420</a>]</span> uses signatures to authenticate protocol messages, including messages that update the group state.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">In a conventional digital signature scheme, a signer uses a secret signing key to sign a message, and a verifier checks the signature using the corresponding public verification key.
+A valid signature provides cryptographic evidence that the message was signed by an entity possessing the signing key. Consequently, conventional digital signatures can provide third-party verifiability: a verifier can present the message and its signature to another party, who can independently verify the signature. This property is useful in many applications, but it is undesirable when the authentication mechanism is intended to preserve deniability.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Deniable authentication aims to authenticate a participant without producing a transcript that constitutes transferable cryptographic evidence of that participant's involvement. In particular, a recipient should be able to authenticate a message while remaining unable to convince an uninvolved third party, solely from the resulting transcript, that a particular sender generated it. This property is relevant to off-the-record communication and other privacy-sensitive applications in which disclosure of a communication transcript could expose the identities or activities of the participants.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">Ring signatures provide one mechanism for realizing deniable authentication.
+A ring signature is generated with respect to a set of public verification keys, called a ring. A signer holding a signing key corresponding to one of the verification keys in the ring can generate a signature without identifying which ring member acted as the signer. Informally, unforgeability requires that an adversary that does not possess eligible signing keys of the ring cannot generate a valid ring signature. signer privacy requires that signatures generated by different ring members are indistinguishable. The schemes in this document provide deniability, a relaxation of signer privacy defined in <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span>: a signature does not provide hard evidence about which ring member generated it.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">A two-user ring signature scheme can be used to obtain deniable authentication between a sender and a recipient. To authenticate a message, the sender generates a ring signature using a ring containing the public verification keys of both the sender and the recipient. Because the recipient knows that he/she did not generate the signature, successful verification provides assurance that the signature was generated using the sender's signing key, subject to the unforgeability guarantee of the scheme.
+However, the resulting signature does not provide the same assurance to an uninvolved third party, because the recipient also possesses an eligible signing key and could have generated the signature. The transcript therefore does not, by itself, constitute transferable cryptographic evidence that the sender generated the message.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">This document specifies post-quantum two-user ring signature schemes: FalconRS and MayoRS. FalconRS is constructed from Falcon <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, which forms the basis of FN-DSA, and MayoRS is constructed from MAYO <span>[<a href="#MAYO" class="cite xref">MAYO</a>]</span>. FalconRS follows the generic lattice-based ring signature construction of Gandalf <span>[<a href="#GJK24a" class="cite xref">GJK24a</a>]</span>. MayoRS applies the transform of Abe, Ohkubo, and Suzuki <span>[<a href="#AOS02" class="cite xref">AOS02</a>]</span> to MAYO.
+The document defines the syntax and security notions of two-user ring signature schemes and then specifies the algorithms and parameter sets of FalconRS and MayoRS.<a href="#section-1-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="conventions-and-definitions">
+<section id="section-2">
+      <h2 id="name-conventions-and-definitions">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-conventions-and-definitions" class="section-name selfRef">Conventions and Definitions</a>
+      </h2>
+<p id="section-2-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="notation">
+<section id="section-3">
+      <h2 id="name-notation">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-notation" class="section-name selfRef">Notation</a>
+      </h2>
+<p id="section-3-1">This document uses the following notations.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3-2.1">
+          <p id="section-3-2.1.1"><code>a := b</code> denotes that some value <code>b</code> is assigned to <code>a</code>.<a href="#section-3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.2">
+          <p id="section-3-2.2.1"><code>a == b</code> denotes <code>a</code> is equal to <code>b</code>.<a href="#section-3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.3">
+          <p id="section-3-2.3.1"><code>a &lt; b</code> denotes <code>a</code> is less than <code>b</code>.<a href="#section-3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.4">
+          <p id="section-3-2.4.1"><code>a &lt;= b</code> denotes <code>a</code> is less than or equal to <code>b</code>.<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.5">
+          <p id="section-3-2.5.1"><code>a || b</code> denotes octet-string concatenation.<a href="#section-3-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.6">
+          <p id="section-3-2.6.1"><code>a^b</code> denotes exponentiation of <code>a</code> to the power <code>b</code>.<a href="#section-3-2.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.7">
+          <p id="section-3-2.7.1"><code>a * b</code> denotes multiplication of <code>a</code> and <code>b</code>.<a href="#section-3-2.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.8">
+          <p id="section-3-2.8.1"><code>(a_0, ..., a_t)</code> denotes an ordered tuple. Tuple notation does not, by itself, specify an octet-string encoding.<a href="#section-3-2.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.9">
+          <p id="section-3-2.9.1"><code>floor(x)</code> denotes the largest integer less than or equal to the real number <code>x</code>.<a href="#section-3-2.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.10">
+          <p id="section-3-2.10.1"><code>ceil(x)</code> denotes the smallest integer greater than or equal to the real number <code>x</code>.<a href="#section-3-2.10.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.11">
+          <p id="section-3-2.11.1">For an integer <code>a</code> and a positive integer <code>b</code>, <code>a mod b</code> denotes the unique integer <code>r</code> in <code>[0, b - 1]</code> such that <code>a - r</code> is divisible by <code>b</code>. When applied to a polynomial or a vector, the reduction is applied to each coefficient or component.<a href="#section-3-2.11.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.12">
+          <p id="section-3-2.12.1"><code>|x|</code> denotes the absolute value of the real number <code>x</code>.<a href="#section-3-2.12.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.13">
+          <p id="section-3-2.13.1"><code>log2(x)</code> denotes the base-2 logarithm of the positive real number <code>x</code>.<a href="#section-3-2.13.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.14">
+          <p id="section-3-2.14.1">For a vector, array, or octet string <code>x</code>, <code>x[i]</code> denotes its element at index <code>i</code>.<a href="#section-3-2.14.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.15">
+          <p id="section-3-2.15.1"><code>{0, 1}</code> denotes the set of bits, and <code>{0, 1}^l</code> denotes the set of bit strings of length <code>l</code>.<a href="#section-3-2.15.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.16">
+          <p id="section-3-2.16.1"><code>FAIL</code> indicates an algorithm failure.<a href="#section-3-2.16.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.17">
+          <p id="section-3-2.17.1"><code>VALID</code> and <code>INVALID</code> are the verification results.<a href="#section-3-2.17.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-3-2.18">
+          <p id="section-3-2.18.1"><code>RandomOctets(L)</code> returns <code>L</code> independent, uniformly distributed octets.<a href="#section-3-2.18.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-3-3">Parameters and helper functions are scoped to the section defining the corresponding scheme. The same name may denote different procedures in Section 5 and Appendix A.<a href="#section-3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="two-user-ring-signatures">
+<section id="section-4">
+      <h2 id="name-two-user-ring-signatures">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-two-user-ring-signatures" class="section-name selfRef">Two-User Ring Signatures</a>
+      </h2>
+<p id="section-4-1">This section defines the algorithms for a two-user ring signature scheme and explain the security notions.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<div id="key-generation">
+<section id="section-4.1">
+        <h3 id="name-key-generation">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-key-generation" class="section-name selfRef">Key Generation</a>
+        </h3>
+<p id="section-4.1-1">The <code>KeyGen</code> algorithm takes no input.
+It outputs a verification key <code>rvk</code> and a signing key <code>rsk</code>.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4.1-2">
+<pre>
+KeyGen() -&gt; (rvk, rsk)
+</pre><a href="#section-4.1-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="signature-generation">
+<section id="section-4.2">
+        <h3 id="name-signature-generation">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-signature-generation" class="section-name selfRef">Signature Generation</a>
+        </h3>
+<p id="section-4.2-1">The <code>Sign</code> algorithm takes a signing key <code>rsk</code>, an octet-string message <code>msg</code>, and a pair of verification keys <code>(rvk_0, rvk_1)</code>. The handling of their order is specified by the selected scheme.
+It returns a signature <code>sig</code>, or <code>FAIL</code> if the verification key corresponding to rsk is not a member of the ring, if the ring is invalid, or under scheme-specific failure conditions specified by the selected scheme.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">The verification key corresponding to <code>rsk</code> <span class="bcp14">MUST</span> be a member of the ring.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4.2-3">
+<pre>
+Sign(rsk, msg, (rvk_0, rvk_1)) -&gt; sig or FAIL
+</pre><a href="#section-4.2-3" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="signature-verification">
+<section id="section-4.3">
+        <h3 id="name-signature-verification">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-signature-verification" class="section-name selfRef">Signature Verification</a>
+        </h3>
+<p id="section-4.3-1">The <code>Verify</code> algorithm takes a pair of verification keys <code>(rvk_0, rvk_1)</code>, a message <code>msg</code>, and a signature <code>sig</code>.
+It outputs <code>VALID</code> if the signature is valid, and <code>INVALID</code> otherwise.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4.3-2">
+<pre>
+Verify((rvk_0, rvk_1), msg, sig) -&gt; VALID or INVALID
+</pre><a href="#section-4.3-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="security-notions">
+<section id="section-4.4">
+        <h3 id="name-security-notions">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-security-notions" class="section-name selfRef">Security Notions</a>
+        </h3>
+<p id="section-4.4-1">A two-user ring signature scheme is correct if the following holds for all key pairs <code>(rvk_0, rsk_0)</code> and <code>(rvk_1, rsk_1)</code> output by <code>KeyGen</code>, every message <code>msg</code>, and <code>b</code> in <code>{0, 1}</code>: every signature output by <code>Sign(rsk_b, msg, (rvk_0, rvk_1))</code> is accepted by <code>Verify((rvk_0, rvk_1), msg, sig)</code>.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.4-2">The schemes in this document target unforgeability and deniability. <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span> defines both notions formally.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4.4-3">
+          <dt id="section-4.4-3.1">Unforgeability:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.4-3.2">
+            <p id="section-4.4-3.2.1">An adversary receives the verification keys of all users. It requests signatures from users on messages and rings of its choice, and it corrupts users to obtain their signing keys. It wins if it outputs a valid signature for a message <code>msg</code> and a ring <code>(rvk_0, rvk_1)</code> such that neither ring member is corrupted and it did not request a signature for <code>msg</code> and this ring. A scheme is unforgeable if no efficient adversary wins with non-negligible probability.<a href="#section-4.4-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.4-3.3">Deniability:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.4-3.4">
+            <p id="section-4.4-3.4.1">An adversary receives the verification keys and the signing keys of all users. It requests signatures for messages <code>msg</code> and pairs of verification keys <code>(rvk_0, rvk_1)</code> of its choice. For a fixed bit <code>b</code>, every request is answered with a signature under the signing key of <code>rvk_b</code> for the ring of <code>rvk_0</code> and <code>rvk_1</code>. Let <code>p_b</code> be the probability that the adversary outputs <code>0</code>. A scheme is <code>(mu, delta)</code>-deniable if <code>p_0 &lt;= mu * p_1 + delta</code> holds for every efficient adversary, where <code>delta</code> is negligible.<a href="#section-4.4-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-4.4-4">signer privacy is the case <code>mu = 1</code>. Deniability with <code>mu</code> close to 1 guarantees that a signature does not provide hard evidence about which signing key of the ring produced it.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="falconrs-a-falcon-based-two-user-ring-signature-scheme">
+<section id="section-5">
+      <h2 id="name-falconrs-a-falcon-based-two">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-falconrs-a-falcon-based-two" class="section-name selfRef">FalconRS: A Falcon-Based Two-User Ring Signature Scheme</a>
+      </h2>
+<p id="section-5-1">This section specifies a two-user ring signature scheme based on Algorithm 11 of <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span>. The scheme uses the key generation and sampling procedures specified in <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Specification v1.2. Imported procedures and the public-key format are those of <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>. FN-DSA has no published specification at the time of writing. A future version of this document will specify FalconRS relative to FN-DSA.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">The security property considered for signer privacy is the relaxed notion of deniability defined in <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span>. This specification does not claim standard signer privacy.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<p id="section-5-3">The algorithms in this section operate on abstract keys and signatures. <a href="#falconrs-signature-encoding" class="auto internal xref">Section 5.11.2</a> specifies the encoding of signatures. The concrete implementation of the non-signer Gaussian sampler is not specified.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<div id="parameters">
+<section id="section-5.1">
+        <h3 id="name-parameters">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-parameters" class="section-name selfRef">Parameters</a>
+        </h3>
+<p id="section-5.1-1">This specification uses the following fixed parameters:<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-1">
+          <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Parameter</th>
+              <th class="text-left" rowspan="1" colspan="1">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">n</td>
+              <td class="text-left" rowspan="1" colspan="1">512</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">q</td>
+              <td class="text-left" rowspan="1" colspan="1">12289</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">sigma</td>
+              <td class="text-left" rowspan="1" colspan="1">165.736617183</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">sigma_min</td>
+              <td class="text-left" rowspan="1" colspan="1">1.277833697</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">sigma_max</td>
+              <td class="text-left" rowspan="1" colspan="1">1.8205</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">salt_len</td>
+              <td class="text-left" rowspan="1" colspan="1">40</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">eta_prime</td>
+              <td class="text-left" rowspan="1" colspan="1">1633</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">beta_sig_sq</td>
+              <td class="text-left" rowspan="1" colspan="1">51052090</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">sig_len</td>
+              <td class="text-left" rowspan="1" colspan="1">1288</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-5.1-3">The standard deviation <code>sigma</code>, <code>sigma_min</code>, and <code>sigma_max</code> are taken from the degree-512 parameter set in <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Table 3.3.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">The salt length <code>salt_len</code>, non-signer tailcut parameter <code>eta_prime</code>, and ring-signature norm bound follow <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span>, Appendix I.1.3.
+The norm bound is <code>beta_sig = 1.1 * sigma * sqrt(3 * n)</code>.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">The integer acceptance bound is <code>beta_sig_sq = floor(1.1^2 * sigma^2 * 3 * n) = 51052090</code>.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.1-6">For this calculation, <code>sigma</code> is the exact decimal value specified above.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
+<p id="section-5.1-7">Implementations <span class="bcp14">MUST</span> use <code>beta_sig_sq</code> as the ring-signature acceptance bound. They <span class="bcp14">MUST NOT</span> substitute the acceptance bound used for ordinary Falcon signatures.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
+<p id="section-5.1-8">This parameter set yields the following sizes:<a href="#section-5.1-8" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.1-9.1">
+            <p id="section-5.1-9.1.1">Signature length: 1288 octets<a href="#section-5.1-9.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.1-9.2">
+            <p id="section-5.1-9.2.1">Verification key length: 897 octets<a href="#section-5.1-9.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="notation-and-conventions-for-falconrs">
+<section id="section-5.2">
+        <h3 id="name-notation-and-conventions-fo">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-notation-and-conventions-fo" class="section-name selfRef">Notation and Conventions for FalconRS</a>
+        </h3>
+<p id="section-5.2-1">The following notation is used in this section:<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.2-2.1">
+            <p id="section-5.2-2.1.1"><code>R</code> is the ring of integer polynomials modulo <code>x^n + 1</code>: <code>R = Z[x]/(x^n + 1)</code>.<a href="#section-5.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.2">
+            <p id="section-5.2-2.2.1"><code>R_q</code> is the corresponding ring with coefficients modulo <code>q</code>: <code>R_q = (Z/qZ)[x]/(x^n + 1)</code>.<a href="#section-5.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.3">
+            <p id="section-5.2-2.3.1">Each polynomial is represented by exactly <code>n</code> coefficients, including trailing zero coefficients.<a href="#section-5.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.4">
+            <p id="section-5.2-2.4.1"><code>a[k]</code> is the coefficient of <code>x^k</code> in a polynomial <code>a</code>. Coefficient indices start at zero.<a href="#section-5.2-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.5">
+            <p id="section-5.2-2.5.1">Polynomial addition, subtraction, and multiplication are performed modulo <code>x^n + 1</code>. Coefficients are reduced modulo <code>q</code> only where explicitly indicated.<a href="#section-5.2-2.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.6">
+            <p id="section-5.2-2.6.1">For a polynomial <code>a</code>, <code>a mod q</code> is coefficient-wise reduction into <code>[0, q - 1]</code>.<a href="#section-5.2-2.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.7">
+            <p id="section-5.2-2.7.1"><code>CenterModQ(a)</code> is coefficient-wise reduction into <code>[-6144, 6144]</code>.<a href="#section-5.2-2.7.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.8">
+            <p id="section-5.2-2.8.1"><code>NormSq(a_0, ..., a_t)</code> is the sum of the squares of all coefficients of the specified polynomials: the sum of <code>a_j[k]^2</code> over <code>j = 0, ..., t</code> and <code>k = 0, ..., n - 1</code>.<a href="#section-5.2-2.8.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.9">
+            <p id="section-5.2-2.9.1"><code>FFT</code> and <code>invFFT</code> are the transforms defined in <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Section 3.5. These transforms are applied component-wise to vectors and matrices.
+Multiplication in FFT representation is pointwise multiplication.<a href="#section-5.2-2.9.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.10">
+            <p id="section-5.2-2.10.1"><code>Round(a)</code> is coefficient-wise rounding to the nearest integer. Each coefficient x is mapped to <code>floor(x + 1/2)</code>.<a href="#section-5.2-2.10.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.11">
+            <p id="section-5.2-2.11.1"><code>UniformInteger(a, b)</code> returns a uniformly distributed integer
+from the inclusive interval <code>[a, b]</code>.<a href="#section-5.2-2.11.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.2-2.12">
+            <p id="section-5.2-2.12.1"><code>Bernoulli(p)</code> returns <code>1</code> with probability <code>p</code> and <code>0</code> otherwise.<a href="#section-5.2-2.12.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-5.2-3"><code>UniformInteger</code> <span class="bcp14">MUST NOT</span> introduce modulo bias.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-4">The secret basis uses the row-vector convention of <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>: <code>B =[[ g  -f ], [ G  -F ]]</code>.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
+<p id="section-5.2-5">The secret polynomials satisfy the NTRU equation <code>fG - gF = q</code> in <code>R</code>. The corresponding public key is <code>h = g * f^(-1) mod q</code>.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="procedures-imported-from-falcon">
+<section id="section-5.3">
+        <h3 id="name-procedures-imported-from-fa">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-procedures-imported-from-fa" class="section-name selfRef">Procedures Imported from Falcon</a>
+        </h3>
+<p id="section-5.3-1">The procedures in this subsection are imported from <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Specification v1.2. Algorithm numbers in this document refer to that version.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<div id="falconkeygen">
+<section id="section-5.3.1">
+          <h4 id="name-falconkeygen">
+<a href="#section-5.3.1" class="section-number selfRef">5.3.1. </a><a href="#name-falconkeygen" class="section-name selfRef">FalconKeygen</a>
+          </h4>
+<p id="section-5.3.1-1"><code>FalconKeygen()</code> invokes <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Algorithm 4, <code>Keygen</code>, with <code>phi = x^n + 1</code>, modulus <code>q</code>, and the parameters specified in this document.<a href="#section-5.3.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.3.1-2">The procedure returns <code>(sk, h)</code>, where <code>sk = (B_hat, T)</code>.
+<code>B_hat</code> is the FFT representation of the secret row basis <code>B</code>, and <code>T</code> is the Falcon tree normalized using <code>sigma</code>.<a href="#section-5.3.1-2" class="pilcrow">¶</a></p>
+<p id="section-5.3.1-3">The supporting procedures are those referenced by <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Algorithm 4.<a href="#section-5.3.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="hashtopoint">
+<section id="section-5.3.2">
+          <h4 id="name-hashtopoint">
+<a href="#section-5.3.2" class="section-number selfRef">5.3.2. </a><a href="#name-hashtopoint" class="section-name selfRef">HashToPoint</a>
+          </h4>
+<p id="section-5.3.2-1"><code>HashToPoint(data)</code> invokes <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Algorithm 3, with inputs <code>(data, q, n)</code>.<a href="#section-5.3.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.3.2-2">The procedure returns a polynomial in <code>R_q</code> whose coefficients are in <code>[0, q - 1]</code>.<a href="#section-5.3.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="ffsampling">
+<section id="section-5.3.3">
+          <h4 id="name-ffsampling">
+<a href="#section-5.3.3" class="section-number selfRef">5.3.3. </a><a href="#name-ffsampling" class="section-name selfRef">ffSampling</a>
+          </h4>
+<p id="section-5.3.3-1"><code>ffSampling(t, T)</code> invokes <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Algorithm 11, at degree <code>n</code>.<a href="#section-5.3.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3.3-2">The input and output polynomials are in FFT representation. The integer sampler and its supporting procedures are specified in <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Algorithms 12 through 15.<a href="#section-5.3.3-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="encodepublickey">
+<section id="section-5.3.4">
+          <h4 id="name-encodepublickey">
+<a href="#section-5.3.4" class="section-number selfRef">5.3.4. </a><a href="#name-encodepublickey" class="section-name selfRef">EncodePublicKey</a>
+          </h4>
+<p id="section-5.3.4-1"><code>EncodePublicKey(h)</code> encodes the Falcon public key <code>h</code> as specified in <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Section 3.11.4, using the degree-512 public-key format. The resulting encoding is 897 octets long.<a href="#section-5.3.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="ring-ordering-and-hashing">
+<section id="section-5.4">
+        <h3 id="name-ring-ordering-and-hashing">
+<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-ring-ordering-and-hashing" class="section-name selfRef">Ring Ordering and Hashing</a>
+        </h3>
+<p id="section-5.4-1">This subsection defines the canonical ring ordering and the input encoding used for hashing.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<div id="canonicalring">
+<section id="section-5.4.1">
+          <h4 id="name-canonicalring">
+<a href="#section-5.4.1" class="section-number selfRef">5.4.1. </a><a href="#name-canonicalring" class="section-name selfRef">CanonicalRing</a>
+          </h4>
+<p id="section-5.4.1-1"><code>CanonicalRing</code> validates and orders a list of two public keys.<a href="#section-5.4.1-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.4.1-2">
+<pre>
+CanonicalRing(keys):
+
+    Input:
+        A list of public polynomials keys.
+
+    Output:
+        A canonical ring (h_0, h_1), or FAIL.
+
+    if keys contains other than two elements:
+        return FAIL
+
+    for h in keys:
+        if h does not contain exactly n integer coefficients:
+            return FAIL
+
+        if any coefficient is outside [0, q - 1]:
+            return FAIL
+
+    e0 := EncodePublicKey(keys[0])
+    e1 := EncodePublicKey(keys[1])
+
+    if e0 == e1:
+        return FAIL
+
+    if e0 &lt; e1 in lexicographic octet-string order:
+        return (keys[0], keys[1])
+
+    return (keys[1], keys[0])
+</pre><a href="#section-5.4.1-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5.4.1-3">Lexicographic comparison treats each octet as an unsigned integer in <code>[0, 255]</code>.<a href="#section-5.4.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.4.1-4">A ring <span class="bcp14">MUST</span> contain exactly two distinct public keys. Implementations <span class="bcp14">MUST</span> reject a ring that fails the checks above.<a href="#section-5.4.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="hashringmessage">
+<section id="section-5.4.2">
+          <h4 id="name-hashringmessage">
+<a href="#section-5.4.2" class="section-number selfRef">5.4.2. </a><a href="#name-hashringmessage" class="section-name selfRef">HashRingMessage</a>
+          </h4>
+<p id="section-5.4.2-1"><code>HashRingMessage</code> hashes the salt <code>salt</code>, canonical ring <code>RL</code>, and message <code>msg</code> to a polynomial.<a href="#section-5.4.2-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.4.2-2">
+<pre>
+HashRingMessage(salt, RL, msg):
+
+    Input:
+        A salt of exactly salt_len octets.
+        A canonical ring RL = (h_0, h_1).
+        An octet-string message msg.
+
+    Output:
+        A polynomial c in R_q.
+
+    data := salt
+           || EncodePublicKey(h_0)
+           || EncodePublicKey(h_1)
+           || msg
+
+    return HashToPoint(data)
+</pre><a href="#section-5.4.2-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5.4.2-3">The salt and public-key encodings have fixed lengths. The concatenation is therefore unambiguous.<a href="#section-5.4.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="preimage-sampling">
+<section id="section-5.5">
+        <h3 id="name-preimage-sampling">
+<a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-preimage-sampling" class="section-name selfRef">Preimage Sampling</a>
+        </h3>
+<p id="section-5.5-1"><code>PreSample</code> performs the preimage-sampling operation extracted from <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Algorithm 10.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
+<p id="section-5.5-2">The procedure does not generate a salt, hash a message, apply a norm bound, or compress its output. The recursive sampling operation is performed by <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Algorithm 11.<a href="#section-5.5-2" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.5-3">
+<pre>
+PreSample(sk, c):
+
+    Input:
+        A Falcon secret key sk = (B_hat, T).
+        A target polynomial c in R_q.
+
+    Output:
+        Integer polynomials (u, v) in R satisfying
+
+            h*u + v = c mod q,
+
+        where h is the public key corresponding to sk.
+
+    # Recover the integer row basis:
+
+    B := Round(invFFT(B_hat))
+
+    g :=  B[0, 0]
+    f := -B[0, 1]
+    G :=  B[1, 0]
+    F := -B[1, 1]
+
+    c := c mod q
+    c_hat := FFT(c)
+
+    t0_hat := -(c_hat * FFT(F)) / q
+    t1_hat :=  (c_hat * FFT(f)) / q
+
+    (z0_hat, z1_hat) := ffSampling((t0_hat, t1_hat), T)
+
+    z0 := Round(invFFT(z0_hat))
+    z1 := Round(invFFT(z1_hat))
+
+    # Perform the following operations using exact
+    # integer polynomial arithmetic.
+    u := z0*f + z1*F
+    v := c - z0*g - z1*G
+
+    return (u, v)
+</pre><a href="#section-5.5-3" class="pilcrow">¶</a>
+</div>
+<p id="section-5.5-4">An implementation <span class="bcp14">MAY</span> cache the integer basis when the secret key is loaded instead of recovering it on each invocation.<a href="#section-5.5-4" class="pilcrow">¶</a></p>
+<p id="section-5.5-5">The output order is <code>(u, v)</code>. The polynomial <code>u</code> corresponds to the second signature polynomial in <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, and <code>v</code> corresponds to the first.<a href="#section-5.5-5" class="pilcrow">¶</a></p>
+<p id="section-5.5-6">The NTRU equation implies:<a href="#section-5.5-6" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.5-7">
+<pre>
+h*u + v
+= h*(z0*f + z1*F) + c - z0*g - z1*G \\
+= c + z0*(h*f-g) + z1*(h*F-G) \\
+= c mod q.
+</pre><a href="#section-5.5-7" class="pilcrow">¶</a>
+</div>
+<p id="section-5.5-8"><code>PreSample</code> <span class="bcp14">MUST NOT</span> apply the ordinary Falcon signature norm bound. The ring-signature norm test is performed by <code>FalconRS.Sign</code>.<a href="#section-5.5-8" class="pilcrow">¶</a></p>
+<p id="section-5.5-9"><span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span>, Algorithm 11, writes the same operation as a lattice-point sampler with target <code>-c_prime</code> and applies the norm test to <code>(u_0, u_1, v + c_prime)</code>. <code>PreSample(sk, c_prime)</code> returns that short vector directly as <code>(u, v)</code>.<a href="#section-5.5-9" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="non-signer-contribution-sampling">
+<section id="section-5.6">
+        <h3 id="name-non-signer-contribution-sam">
+<a href="#section-5.6" class="section-number selfRef">5.6. </a><a href="#name-non-signer-contribution-sam" class="section-name selfRef">Non-Signer Contribution Sampling</a>
+        </h3>
+<p id="section-5.6-1"><code>SampleContribution</code> returns a polynomial whose coefficients are independent samples from the centered discrete Gaussian with parameter <code>sigma</code>, conditioned on the interval <code>[-eta_prime, eta_prime]</code>.<a href="#section-5.6-1" class="pilcrow">¶</a></p>
+<p id="section-5.6-2">For each coefficient, the target distribution is:<a href="#section-5.6-2" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.6-3">
+<pre>
+            exp(-z^2 / (2 * sigma^2))
+Pr[z] = ----------------------------------------
+        sum_{a=-eta_prime}^{eta_prime}
+            exp(-a^2 / (2 * sigma^2))
+</pre><a href="#section-5.6-3" class="pilcrow">¶</a>
+</div>
+<p id="section-5.6-4">for integers satisfying: <code>-eta_prime &lt;= z &lt;= eta_prime</code>.<a href="#section-5.6-4" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.6-5">
+<pre>
+SampleContribution():
+
+    Output:
+        An integer polynomial u in R.
+
+    for k = 0, ..., n - 1:
+        repeat:
+            z := UniformInteger(-eta_prime, eta_prime)
+            p := exp(-(z*z) / (2*sigma*sigma))
+        until Bernoulli(p) == 1
+
+        u[k] := z
+
+    return u
+</pre><a href="#section-5.6-5" class="pilcrow">¶</a>
+</div>
+<p id="section-5.6-6">This procedure defines the target distribution. It does not specify a finite-precision implementation of <code>exp</code> or <code>Bernoulli</code>.<a href="#section-5.6-6" class="pilcrow">¶</a></p>
+<p id="section-5.6-7">An implementation <span class="bcp14">MAY</span> use another sampling method that realizes the same distribution.<a href="#section-5.6-7" class="pilcrow">¶</a></p>
+<p id="section-5.6-8">The <code>SamplerZ</code> procedure in <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Algorithm 15, <span class="bcp14">MUST NOT</span> be invoked directly with <code>sigma</code> as its standard-deviation input.
+That procedure requires its standard-deviation input to lie in <code>[sigma_min, sigma_max]</code>.<a href="#section-5.6-8" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="key-generation-of-falconrs">
+<section id="section-5.7">
+        <h3 id="name-key-generation-of-falconrs">
+<a href="#section-5.7" class="section-number selfRef">5.7. </a><a href="#name-key-generation-of-falconrs" class="section-name selfRef">Key Generation of FalconRS</a>
+        </h3>
+<p id="section-5.7-1"><code>FalconRS.KeyGen</code> generates a public key and its corresponding secret key.<a href="#section-5.7-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.7-2">
+<pre>
+FalconRS.KeyGen():
+
+    Output:
+        A public key rvk and a secret key rsk.
+
+    (sk, h) := FalconKeygen()
+
+    rvk := h
+    rsk := (h, sk)
+
+    return (rvk, rsk)
+</pre><a href="#section-5.7-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5.7-3">The public polynomial included in <code>rsk</code> identifies the signer within the canonical ring.<a href="#section-5.7-3" class="pilcrow">¶</a></p>
+<p id="section-5.7-4">The signing algorithm assumes that its secret key was generated by <code>FalconRS.KeyGen</code>. Validation of externally supplied secret-key representations is outside the scope of this section.<a href="#section-5.7-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="signature-generation-of-falconrs">
+<section id="section-5.8">
+        <h3 id="name-signature-generation-of-fal">
+<a href="#section-5.8" class="section-number selfRef">5.8. </a><a href="#name-signature-generation-of-fal" class="section-name selfRef">Signature Generation of FalconRS</a>
+        </h3>
+<p id="section-5.8-1"><code>FalconRS.Sign</code> generates a signature for a message and a ring containing the signer's public key.<a href="#section-5.8-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.8-2">
+<pre>
+FalconRS.Sign(rsk, msg, (rvk_0, rvk_1)):
+
+    Input:
+        A secret key rsk = (h_signer, sk).
+        An octet-string message msg.
+        A pair of public keys (rvk_0, rvk_1).
+
+    Output:
+        A signature (salt, u_0, u_1), or FAIL.
+
+    RL := CanonicalRing((rvk_0, rvk_1))
+
+    if RL == FAIL:
+        return FAIL
+
+    (h_0, h_1) := RL
+
+    if h_signer == h_0:
+        i := 0
+    else if h_signer == h_1:
+        i := 1
+    else:
+        return FAIL
+
+    j := 1 - i
+
+    repeat:
+        salt := RandomOctets(salt_len)
+        c := HashRingMessage(salt, RL, msg)
+
+        u_j := SampleContribution()
+
+        c_prime := (c - h_j*u_j) mod q
+
+        (u_i, v) := PreSample(sk, c_prime)
+
+        if NormSq(u_0, u_1, v) &lt;= beta_sig_sq:
+            return (salt, u_0, u_1)
+</pre><a href="#section-5.8-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5.8-3">The signature components <code>u_0</code> and <code>u_1</code> correspond to the public keys <code>h_0</code> and <code>h_1</code> in the canonical ring, respectively.
+They do not necessarily correspond to the order in which the public keys were supplied by the caller.<a href="#section-5.8-3" class="pilcrow">¶</a></p>
+<p id="section-5.8-4">If an attempt fails the norm test, the implementation <span class="bcp14">MUST</span> restart the entire attempt.
+Each attempt <span class="bcp14">MUST</span> use a fresh salt, a fresh non-signer contribution, and fresh preimage-sampling randomness.<a href="#section-5.8-4" class="pilcrow">¶</a></p>
+<p id="section-5.8-5">The signer index <span class="bcp14">MUST NOT</span> be included in the signature.<a href="#section-5.8-5" class="pilcrow">¶</a></p>
+<p id="section-5.8-6">The signing norm test <span class="bcp14">MUST</span> use the integer polynomial <code>v</code> returned by <code>PreSample</code>, without centered reduction.<a href="#section-5.8-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="signature-verification-of-falconrs">
+<section id="section-5.9">
+        <h3 id="name-signature-verification-of-f">
+<a href="#section-5.9" class="section-number selfRef">5.9. </a><a href="#name-signature-verification-of-f" class="section-name selfRef">Signature Verification of FalconRS</a>
+        </h3>
+<p id="section-5.9-1"><code>FalconRS.Verify</code> verifies a signature against a message and a ring.<a href="#section-5.9-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.9-2">
+<pre>
+FalconRS.Verify((rvk_0, rvk_1), msg, sig):
+
+    Input:
+        A pair of public keys (rvk_0, rvk_1).
+        An octet-string message msg.
+        A signature sig.
+
+    Output:
+        VALID or INVALID.
+
+    RL := CanonicalRing((rvk_0, rvk_1))
+
+    if RL == FAIL:
+        return INVALID
+
+    if sig is not a tuple (salt, u_0, u_1):
+        return INVALID
+
+    if salt is not an octet string of length salt_len:
+        return INVALID
+
+    for u in (u_0, u_1):
+        if u does not contain exactly n integer coefficients:
+            return INVALID
+
+    if NormSq(u_0, u_1) &gt; beta_sig_sq:
+        return INVALID
+
+    (h_0, h_1) := RL
+
+    c := HashRingMessage(salt, RL, msg)
+    v := CenterModQ(c - h_0*u_0 - h_1*u_1)
+
+    if NormSq(u_0, u_1, v) &lt;= beta_sig_sq:
+        return VALID
+    else:
+        return INVALID
+</pre><a href="#section-5.9-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5.9-3">A verifier <span class="bcp14">MUST</span> reject any input that fails a check in this algorithm.<a href="#section-5.9-3" class="pilcrow">¶</a></p>
+<p id="section-5.9-4">A verifier <span class="bcp14">MUST NOT</span> impose the coefficient bound <code>eta_prime</code> on either signature polynomial. That bound defines the non-signer sampling distribution; it is not a verification bound.<a href="#section-5.9-4" class="pilcrow">¶</a></p>
+<p id="section-5.9-5">The preliminary norm test on <code>(u_0, u_1)</code> permits early rejection and does not change the acceptance condition.<a href="#section-5.9-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="correctness-of-falconrs">
+<section id="section-5.10">
+        <h3 id="name-correctness-of-falconrs">
+<a href="#section-5.10" class="section-number selfRef">5.10. </a><a href="#name-correctness-of-falconrs" class="section-name selfRef">Correctness of FalconRS</a>
+        </h3>
+<p id="section-5.10-1">For an accepted signing attempt, <code>PreSample</code> PreSample returns (u_i, v) satisfying <code>h_i * u_i + v = c_prime mod q</code>.
+Then <code>c' = c - h_j * u_j mod q</code>.
+It follows that <code>c - h_0 * u_0 - h_1 * u_1 = v mod q</code>.
+The verifier reconstructs <code>v_ver = CenterModQ(v)</code>, which equals <code>CenterModQ(c - h_0*u_0 - h_1*u_1)</code>.
+Centered reduction does not increase the absolute value of any integer coefficient. Therefore, <code>NormSq(u_0, u_1, v_ver) &lt;= NormSq(u_0, u_1, v) &lt;= beta_sig_sq</code>.<a href="#section-5.10-1" class="pilcrow">¶</a></p>
+<p id="section-5.10-2">Subject to correct execution of the underlying operations, every signature returned by <code>FalconRS.Sign</code> is accepted by <code>FalconRS.Verify</code>.<a href="#section-5.10-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="implementation-considerations">
+<section id="section-5.11">
+        <h3 id="name-implementation-consideratio">
+<a href="#section-5.11" class="section-number selfRef">5.11. </a><a href="#name-implementation-consideratio" class="section-name selfRef">Implementation Considerations</a>
+        </h3>
+<div id="numerical-arithmetic">
+<section id="section-5.11.1">
+          <h4 id="name-numerical-arithmetic">
+<a href="#section-5.11.1" class="section-number selfRef">5.11.1. </a><a href="#name-numerical-arithmetic" class="section-name selfRef">Numerical Arithmetic</a>
+          </h4>
+<p id="section-5.11.1-1">The FFT and sampling procedures use the conventions of <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>.<a href="#section-5.11.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.11.1-2">Implementations <span class="bcp14">MUST</span> recover the intended integer polynomials when converting sampled values from FFT representation. The final computations of <code>u</code> and <code>v</code> in <code>PreSample</code> <span class="bcp14">MUST</span> use exact integer polynomial arithmetic.<a href="#section-5.11.1-2" class="pilcrow">¶</a></p>
+<p id="section-5.11.1-3">An implementation <span class="bcp14">MUST NOT</span> release a signature following a detected numerical failure. Numerical failures <span class="bcp14">MUST NOT</span> be handled by substituting a different sampling distribution.<a href="#section-5.11.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.11.1-4">The floating-point considerations in <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Sections 2.5.2 and 4.1, also apply to the imported procedures.<a href="#section-5.11.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="falconrs-signature-encoding">
+<section id="section-5.11.2">
+          <h4 id="name-signature-encoding">
+<a href="#section-5.11.2" class="section-number selfRef">5.11.2. </a><a href="#name-signature-encoding" class="section-name selfRef">Signature Encoding</a>
+          </h4>
+<p id="section-5.11.2-1">The abstract signature is<a href="#section-5.11.2-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.11.2-2">
+<pre>
+(salt, u_0, u_1)
+</pre><a href="#section-5.11.2-2" class="pilcrow">¶</a>
+</div>
+<p id="section-5.11.2-3">Its encoding is an octet string of the fixed length <code>sig_len = 1288</code>. The encoding consists of a header octet, the salt, the two compressed polynomials, and zero padding.<a href="#section-5.11.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.11.2-4"><code>CompressPoly</code> encodes one polynomial with the coefficient encoding of <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>, Algorithm 17, and pads the result to a whole number of octets.<a href="#section-5.11.2-4" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.11.2-5">
+<pre>
+CompressPoly(u):
+
+    Input:
+        An integer polynomial u in R.
+
+    Output:
+        An octet string, or FAIL.
+
+    str := the empty bit string
+
+    for k = 0, ..., n - 1:
+        a := |u[k]|
+
+        if a &gt; 2047:
+            return FAIL
+
+        if u[k] &lt; 0:
+            str := str || 1
+        else:
+            str := str || 0
+
+        str := str || the 7 least significant bits of a,
+                      most significant bit first
+        str := str || floor(a / 128) bits of value 0
+        str := str || 1
+
+    append bits of value 0 to str until its length
+    is a multiple of 8
+
+    return str as an octet string, most significant bit first
+</pre><a href="#section-5.11.2-5" class="pilcrow">¶</a>
+</div>
+<p id="section-5.11.2-6"><code>DecompressPoly</code> decodes one polynomial from the start of an octet string and returns the number of octets it used.<a href="#section-5.11.2-6" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.11.2-7">
+<pre>
+DecompressPoly(b):
+
+    Input:
+        An octet string b.
+
+    Output:
+        An integer polynomial u in R and a length len, or FAIL.
+
+    Read b as a bit string, most significant bit first.
+    If a step below reads past the end of b, return FAIL.
+
+    for k = 0, ..., n - 1:
+        sign := the next bit
+        low := the next 7 bits as an integer,
+               most significant bit first
+
+        high := 0
+        while the next bit is 0:
+            high := high + 1
+            if high &gt; 15:
+                return FAIL
+
+        a := 128 * high + low
+
+        if a == 0 and sign == 1:
+            return FAIL
+
+        if sign == 1:
+            u[k] := -a
+        else:
+            u[k] := a
+
+    len := the number of octets of b that were read,
+           counting a partially read octet
+
+    if an unread bit of the last read octet is 1:
+        return FAIL
+
+    return (u, len)
+</pre><a href="#section-5.11.2-7" class="pilcrow">¶</a>
+</div>
+<p id="section-5.11.2-8">The loop reads the terminating bit of value 1 of each coefficient.<a href="#section-5.11.2-8" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.11.2-9">
+<pre>
+EncodeSignature(salt, u_0, u_1):
+
+    Output:
+        An octet string of length sig_len, or FAIL.
+
+    b_0 := CompressPoly(u_0)
+    b_1 := CompressPoly(u_1)
+
+    if b_0 == FAIL or b_1 == FAIL:
+        return FAIL
+
+    enc := the octet 0x39 || salt || b_0 || b_1
+
+    if the length of enc exceeds sig_len:
+        return FAIL
+
+    append octets of value 0x00 to enc until its length is sig_len
+    return enc
+
+DecodeSignature(enc):
+
+    Output:
+        A signature (salt, u_0, u_1), or FAIL.
+
+    if the length of enc is not sig_len:
+        return FAIL
+
+    if the first octet of enc is not 0x39:
+        return FAIL
+
+    salt := the next salt_len octets of enc
+
+    (u_0, len_0) := DecompressPoly(the remaining octets of enc)
+    if this fails:
+        return FAIL
+
+    (u_1, len_1) := DecompressPoly(the octets of enc after
+                                   the first 1 + salt_len + len_0)
+    if this fails:
+        return FAIL
+
+    if a remaining octet of enc is not 0x00:
+        return FAIL
+
+    return (salt, u_0, u_1)
+</pre><a href="#section-5.11.2-9" class="pilcrow">¶</a>
+</div>
+<p id="section-5.11.2-10">The header octet <code>0x39</code> is <code>0x30 + log2(n)</code>, the header of the padded signature format of <span>[<a href="#FALCON" class="cite xref">FALCON</a>]</span>.<a href="#section-5.11.2-10" class="pilcrow">¶</a></p>
+<p id="section-5.11.2-11"><code>DecodeSignature</code> accepts exactly one octet string for each signature. A verifier that receives an encoded signature <span class="bcp14">MUST</span> reject it if <code>DecodeSignature</code> returns <code>FAIL</code>.<a href="#section-5.11.2-11" class="pilcrow">¶</a></p>
+<p id="section-5.11.2-12">A signer that outputs encoded signatures <span class="bcp14">MUST</span> treat a failure of <code>EncodeSignature</code> like a failed norm test in <code>FalconRS.Sign</code> and restart the signing attempt.<a href="#section-5.11.2-12" class="pilcrow">¶</a></p>
+<p id="section-5.11.2-13">The ordinary Falcon signature length and encoding do not automatically apply to this two-polynomial signature.<a href="#section-5.11.2-13" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-6">
+      <h2 id="name-security-considerations">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<div id="unforgeability">
+<section id="section-6.1">
+        <h3 id="name-unforgeability">
+<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-unforgeability" class="section-name selfRef">Unforgeability</a>
+        </h3>
+<p id="section-6.1-1">The unforgeability analysis of FalconRS in <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span>, Section 6.1.2, follows the analysis of Falcon in <span>[<a href="#GJK24b" class="cite xref">GJK24b</a>]</span>. It relies on NTRU and Ring Short Integer Solution (Ring-SIS) assumptions in the classical random oracle model.
+Because a FalconRS signature contains a short vector for both ring members, forging one reduces to a larger Ring-SIS instance than forging a Falcon-512 signature. <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span> estimates approximately 111 bits of core-SVP security, compared with approximately 120 bits for Falcon-512, and considers this reduction acceptable for the targeted security level.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<p id="section-6.1-2"><span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span>, Theorem 2, proves that MayoRS is unforgeable in the classical random oracle model, assuming the unforgeability of the MAYO signature scheme <span>[<a href="#MAYO" class="cite xref">MAYO</a>]</span>.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
+<p id="section-6.1-3">The cited analyses do not establish unforgeability in the quantum random oracle model.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="deniability">
+<section id="section-6.2">
+        <h3 id="name-deniability">
+<a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-deniability" class="section-name selfRef">Deniability</a>
+        </h3>
+<p id="section-6.2-1">The signer-privacy property that <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span> proves for FalconRS and for MayoRS is deniability, not standard signer privacy. Applications <span class="bcp14">MUST NOT</span> interpret a
+valid signature as providing a stronger signer privacy guarantee than the applicable analysis establishes.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<p id="section-6.2-2">Deniability holds only if all keys included in the ring have been correctly generated by the key generation algorithm. If a key is generated maliciously or improperly, the ring may include a user who is unable to produce a signature, which can undermine deniability. To achieve deniability, users of this scheme must ensure that key pairs are generated correctly in accordance with the specified key generation algorithm.<a href="#section-6.2-2" class="pilcrow">¶</a></p>
+<p id="section-6.2-3">The concrete analysis in <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span> accounts for particular sampling approximations and tailcuts. Changes to those procedures require a corresponding assessment of the security analysis.<a href="#section-6.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="side-channel-leakage">
+<section id="section-6.3">
+        <h3 id="name-side-channel-leakage">
+<a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-side-channel-leakage" class="section-name selfRef">Side-Channel Leakage</a>
+        </h3>
+<p id="section-6.3-1">The pseudocode specifies mathematical operations, not constant-time implementation techniques.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
+<p id="section-6.3-2">Implementations need to protect the secret basis of FalconRS, the trapdoor of MayoRS, sampling randomness, and signer index against side-channel leakage.
+The reference procedure for <code>SampleContribution</code> is not a complete constant-time implementation specification.<a href="#section-6.3-2" class="pilcrow">¶</a></p>
+<p id="section-6.3-3">The use of the same external interface for both signer indices does not, by itself, prevent timing, memory-access, or other side-channel leakage.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="randomness">
+<section id="section-6.4">
+        <h3 id="name-randomness">
+<a href="#section-6.4" class="section-number selfRef">6.4. </a><a href="#name-randomness" class="section-name selfRef">Randomness</a>
+        </h3>
+<p id="section-6.4-1">The security analysis assumes correctly generated randomness.
+Implementations <span class="bcp14">MUST NOT</span> reuse sampling randomness between signing attempts or signing operations.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
+<p id="section-6.4-2">Failure of the random number generator <span class="bcp14">MUST</span> cause the affected operation to fail rather than proceed with predictable randomness.<a href="#section-6.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-7">
+      <h2 id="name-iana-considerations">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-7-1">This document has no IANA actions.<a href="#section-7-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="section-8">
+      <h2 id="name-acknowledgments">
+<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="section-8-1">This document is based on results obtained from a project, JPNP24003, commissioned by the New Energy and Industrial Technology Development Organization (NEDO).<a href="#section-8-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-9">
+      <h2 id="name-references">
+<a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-9.1">
+        <h3 id="name-normative-references">
+<a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="FALCON">[FALCON]</dt>
+        <dd>
+<span class="refAuthor">Prest, T.</span>, <span class="refAuthor">Fouque, P.</span>, <span class="refAuthor">Hoffstein, J.</span>, <span class="refAuthor">Kirchner, P.</span>, <span class="refAuthor">Lyubashevsky, V.</span>, <span class="refAuthor">Pornin, T.</span>, <span class="refAuthor">Ricosset, T.</span>, <span class="refAuthor">Seiler, G.</span>, <span class="refAuthor">Whyte, W.</span>, and <span class="refAuthor">Z. Zhang</span>, <span class="refTitle">"FALCON"</span>, <time datetime="2020" class="refDate">2020</time>, <span>&lt;<a href="https://csrc.nist.gov/CSRC/media/Projects/post-quantum-cryptography/documents/round-3/submissions/Falcon-Round3.zip">https://csrc.nist.gov/CSRC/media/Projects/post-quantum-cryptography/documents/round-3/submissions/Falcon-Round3.zip</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="FIPS202">[FIPS202]</dt>
+        <dd>
+<span class="refAuthor">National Institute of Standards and Technology</span>, <span class="refTitle">"SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions"</span>, <span class="seriesInfo">FIPS 202</span>, <time datetime="2015-08" class="refDate">August 2015</time>, <span>&lt;<a href="https://doi.org/10.6028/NIST.FIPS.202">https://doi.org/10.6028/NIST.FIPS.202</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="KNTW25">[KNTW25]</dt>
+        <dd>
+<span class="refAuthor">Katsumata, S.</span>, <span class="refAuthor">Niot, G.</span>, <span class="refAuthor">Tucker, I.</span>, and <span class="refAuthor">T. Wiggers</span>, <span class="refTitle">"Comprehensive Deniability Analysis of Signal Handshake Protocols: X3DH, PQXDH to Fully Post-Quantum with Deniable Ring Signatures"</span>, <time datetime="2025-06-10" class="refDate">10 June 2025</time>, <span>&lt;<a href="https://eprint.iacr.org/2025/1090">https://eprint.iacr.org/2025/1090</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="MAYO">[MAYO]</dt>
+        <dd>
+<span class="refAuthor">Beullens, W.</span>, <span class="refAuthor">Campos, F.</span>, <span class="refAuthor">Celi, S.</span>, <span class="refAuthor">Hess, B.</span>, and <span class="refAuthor">M. J. Kannwischer</span>, <span class="refTitle">"MAYO"</span>, <time datetime="2024" class="refDate">2024</time>, <span>&lt;<a href="https://csrc.nist.gov/Projects/pqc-dig-sig/round-2-additional-signatures">https://csrc.nist.gov/Projects/pqc-dig-sig/round-2-additional-signatures</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+      <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-9.2">
+        <h3 id="name-informative-references">
+<a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="AOS02">[AOS02]</dt>
+        <dd>
+<span class="refAuthor">Abe, M.</span>, <span class="refAuthor">Ohkubo, M.</span>, and <span class="refAuthor">K. Suzuki</span>, <span class="refTitle">"1-out-of-n Signatures from a Variety of Keys"</span>, <time datetime="2002" class="refDate">2002</time>, <span>&lt;<a href="https://doi.org/10.1007/3-540-36178-2_26">https://doi.org/10.1007/3-540-36178-2_26</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="GJK24a">[GJK24a]</dt>
+        <dd>
+<span class="refAuthor">Gajland, P.</span>, <span class="refAuthor">Janneck, J.</span>, and <span class="refAuthor">E. Kiltz</span>, <span class="refTitle">"Ring Signatures for Deniable AKEM: Gandalf's Fellowship"</span>, <time datetime="2024-06-04" class="refDate">4 June 2024</time>, <span>&lt;<a href="https://eprint.iacr.org/2024/890">https://eprint.iacr.org/2024/890</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="GJK24b">[GJK24b]</dt>
+        <dd>
+<span class="refAuthor">Gajland, P.</span>, <span class="refAuthor">Janneck, J.</span>, and <span class="refAuthor">E. Kiltz</span>, <span class="refTitle">"A Closer Look at Falcon"</span>, <time datetime="2024-10-30" class="refDate">30 October 2024</time>, <span>&lt;<a href="https://eprint.iacr.org/2024/1769">https://eprint.iacr.org/2024/1769</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8446">[RFC8446]</dt>
+        <dd>
+<span class="refAuthor">Rescorla, E.</span>, <span class="refTitle">"The Transport Layer Security (TLS) Protocol Version 1.3"</span>, <span class="seriesInfo">RFC 8446</span>, <span class="seriesInfo">DOI 10.17487/RFC8446</span>, <time datetime="2018-08" class="refDate">August 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8446">https://www.rfc-editor.org/rfc/rfc8446</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9420">[RFC9420]</dt>
+      <dd>
+<span class="refAuthor">Barnes, R.</span>, <span class="refAuthor">Beurdouche, B.</span>, <span class="refAuthor">Robert, R.</span>, <span class="refAuthor">Millican, J.</span>, <span class="refAuthor">Omara, E.</span>, and <span class="refAuthor">K. Cohn-Gordon</span>, <span class="refTitle">"The Messaging Layer Security (MLS) Protocol"</span>, <span class="seriesInfo">RFC 9420</span>, <span class="seriesInfo">DOI 10.17487/RFC9420</span>, <time datetime="2023-07" class="refDate">July 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9420">https://www.rfc-editor.org/rfc/rfc9420</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="mayors-a-mayo-based-two-user-ring-signature-scheme">
+<section id="appendix-A">
+      <h2 id="name-mayors-a-mayo-based-two-use">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-mayors-a-mayo-based-two-use" class="section-name selfRef">MayoRS: A MAYO-Based Two-User Ring Signature Scheme</a>
+      </h2>
+<p id="appendix-A-1">This appendix specifies MayoRS, the two-user ring signature scheme
+described in Section 6.2 of <span>[<a href="#KNTW25" class="cite xref">KNTW25</a>]</span>. The scheme uses the trapdoor
+generation and preimage sampling procedures of MAYO <span>[<a href="#MAYO" class="cite xref">MAYO</a>]</span>.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-2">The algorithms operate on abstract keys, finite-field vectors,
+and signatures. <a href="#mayors-signature-encoding" class="auto internal xref">Appendix A.9</a> specifies the
+octet-string encoding of signatures.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
+<div id="parameters-1">
+<section id="appendix-A.1">
+        <h3 id="name-parameters-2">
+<a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-parameters-2" class="section-name selfRef">Parameters</a>
+        </h3>
+<p id="appendix-A.1-1">This specification uses the following fixed parameters for MayoRS:<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-2">
+          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Parameter</th>
+              <th class="text-left" rowspan="1" colspan="1">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">lambda</td>
+              <td class="text-left" rowspan="1" colspan="1">128</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">salt_len</td>
+              <td class="text-left" rowspan="1" colspan="1">24</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">seed_len</td>
+              <td class="text-left" rowspan="1" colspan="1">32</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">q</td>
+              <td class="text-left" rowspan="1" colspan="1">16</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">m</td>
+              <td class="text-left" rowspan="1" colspan="1">69</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">n</td>
+              <td class="text-left" rowspan="1" colspan="1">69</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">k</td>
+              <td class="text-left" rowspan="1" colspan="1">9</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">o</td>
+              <td class="text-left" rowspan="1" colspan="1">9</td>
+            </tr>
+          </tbody>
+        </table>
+<ul class="normal">
+<li class="normal" id="appendix-A.1-3.1">
+            <p id="appendix-A.1-3.1.1">A positive integer <code>lambda</code> specifying the security parameter.<a href="#appendix-A.1-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.1-3.2">
+            <p id="appendix-A.1-3.2.1">A positive integer <code>salt_len</code> specifying the length of the octet value <code>salt</code>.<a href="#appendix-A.1-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.1-3.3">
+            <p id="appendix-A.1-3.3.1">A positive integer <code>seed_len</code> specifying the length of the octet value <code>seed</code>. It equals <code>2 * lambda / 8</code>.<a href="#appendix-A.1-3.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.1-3.4">
+            <p id="appendix-A.1-3.4.1">A positive integer <code>q</code> specifying the size of a finite field <code>F_q</code>.<a href="#appendix-A.1-3.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.1-3.5">
+            <p id="appendix-A.1-3.5.1">A positive integer <code>m</code> specifying the number of multivariate quadratic polynomials in the verification key.<a href="#appendix-A.1-3.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.1-3.6">
+            <p id="appendix-A.1-3.6.1">A positive integer <code>n</code> specifying the number of variables in the multivariate quadratic polynomials in the verification key.<a href="#appendix-A.1-3.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.1-3.7">
+            <p id="appendix-A.1-3.7.1">A positive integer <code>k</code> specifying the whipping parameter.<a href="#appendix-A.1-3.7.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.1-3.8">
+            <p id="appendix-A.1-3.8.1">A positive integer <code>o</code> specifying the dimension of the oil space <code>O</code>.<a href="#appendix-A.1-3.8.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="appendix-A.1-4">This parameter set yields the following sizes:<a href="#appendix-A.1-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-A.1-5.1">
+            <p id="appendix-A.1-5.1.1">Signature length: 677 octets<a href="#appendix-A.1-5.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.1-5.2">
+            <p id="appendix-A.1-5.2.1">Verification key length: 1569 octets<a href="#appendix-A.1-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="mayors-hashing">
+<section id="appendix-A.2">
+        <h3 id="name-hashing-in-mayors">
+<a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-hashing-in-mayors" class="section-name selfRef">Hashing in MayoRS</a>
+        </h3>
+<p id="appendix-A.2-1"><code>Hash</code> and <code>HashSeed</code> use SHAKE256 <span>[<a href="#FIPS202" class="cite xref">FIPS202</a>]</span>. <code>SHAKE256(data, L)</code> denotes the first <code>L</code> octets of the SHAKE256 output on input <code>data</code>.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.2-2">The hash inputs use the following encodings:<a href="#appendix-A.2-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-A.2-3.1">
+            <p id="appendix-A.2-3.1.1"><code>EncodeVec(x)</code> encodes a vector <code>x</code> of <code>len</code> elements of <code>F_q</code> as <code>ceil(len / 2)</code> octets. Each element is an integer in <code>[0, 15]</code>, as in <span>[<a href="#MAYO" class="cite xref">MAYO</a>]</span>. Octet <code>i</code> holds element <code>2 * i</code> in its four least significant bits and element <code>2 * i + 1</code> in its four most significant bits. If <code>len</code> is odd, the four most significant bits of the last octet are zero.<a href="#appendix-A.2-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.2-3.2">
+            <p id="appendix-A.2-3.2.1"><code>DecodeVec(len, b)</code> returns the vector of the first <code>len</code> elements encoded in the octet string <code>b</code>.<a href="#appendix-A.2-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.2-3.3">
+            <p id="appendix-A.2-3.3.1"><code>EncodePublicKey(P)</code> is the compact public key encoding of <span>[<a href="#MAYO" class="cite xref">MAYO</a>]</span>. It has a fixed length.<a href="#appendix-A.2-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="appendix-A.2-4">The two hash functions take tuples of two forms. Each tuple is encoded as an octet string before hashing:<a href="#appendix-A.2-4" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.2-5">
+<pre>
+EncodeRingContext(idx, (P_0, P_1), msg, x):
+
+    Input:
+        An index idx in {0, 1}.
+        A ring (P_0, P_1).
+        An octet-string message msg.
+        A vector x of m elements of F_q.
+
+    return idx as one octet
+           || EncodePublicKey(P_0)
+           || EncodePublicKey(P_1)
+           || EncodeVec(x)
+           || msg
+
+EncodeSeedContext(0, seed, salt):
+
+    Input:
+        An octet string seed of length seed_len.
+        An octet string salt of length salt_len.
+
+    return the octet 0x00 || seed || salt
+</pre><a href="#appendix-A.2-5" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.2-6">All components except <code>msg</code> have fixed lengths, and <code>msg</code> is the last component. The two forms have different lengths. The encoding is therefore unambiguous.<a href="#appendix-A.2-6" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.2-7">
+<pre>
+Hash(tuple):
+    return DecodeVec(m, SHAKE256(EncodeRingContext(tuple), ceil(m / 2)))
+
+HashSeed(tuple):
+    return SHAKE256(EncodeSeedContext(tuple), seed_len)
+</pre><a href="#appendix-A.2-7" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.2-8"><code>HashSeed</code> is only applied to tuples with index 0 and a ring. <code>Hash</code> is only applied to tuples with index 1 and a ring, and to tuples <code>(0, seed, salt)</code>. The two functions are therefore never applied to the same input.<a href="#appendix-A.2-8" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="helper-functions">
+<section id="appendix-A.3">
+        <h3 id="name-helper-functions">
+<a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-helper-functions" class="section-name selfRef">Helper Functions</a>
+        </h3>
+<p id="appendix-A.3-1">MayoRS depends on the following helper operations:<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-A.3-2.1">
+            <p id="appendix-A.3-2.1.1"><code>RandomVectorFq(len)</code> outputs a uniformly random vector in <code>F_q^len</code>.<a href="#appendix-A.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.3-2.2">
+            <p id="appendix-A.3-2.2.1">Hash function <code>Hash</code> maps a tuple to an m-dimensional vector over <code>F_q</code>. <a href="#mayors-hashing" class="auto internal xref">Appendix A.2</a> defines it.<a href="#appendix-A.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.3-2.3">
+            <p id="appendix-A.3-2.3.1">Hash function <code>HashSeed</code> maps a tuple to an octet string of length <code>seed_len</code>. <a href="#mayors-hashing" class="auto internal xref">Appendix A.2</a> defines it.<a href="#appendix-A.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.3-2.4">
+            <p id="appendix-A.3-2.4.1">Trapdoor generation algorithm <code>MayoTpdGen</code> takes no input, requires randomness, and outputs a public map <code>P: F_q^n -&gt; F_q^m</code> and a trapdoor <code>tp</code>, from which is derived a larger map <code>P_star: F_q^(k*n) -&gt; F_q^m</code>;<a href="#appendix-A.3-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.3-2.5">
+            <p id="appendix-A.3-2.5.1">Preimage sampling algorithm <code>MayoPreSmp</code> takes a trapdoor <code>tp</code> and a vector <code>c</code>, requires randomness, and outputs a vector <code>u</code> with <code>P_star(u) = c</code>, or <code>FAIL</code>. As in MAYO signing, it samples the vinegar variables and solves a linear system for the oil variables. If the system has no solution, it samples fresh vinegar variables and tries again. It outputs <code>FAIL</code> if no attempt succeeds within the number of attempts that <span>[<a href="#MAYO" class="cite xref">MAYO</a>]</span> allows for signing.<a href="#appendix-A.3-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="key-generation-of-mayors">
+<section id="appendix-A.4">
+        <h3 id="name-key-generation-of-mayors">
+<a href="#appendix-A.4" class="section-number selfRef">A.4. </a><a href="#name-key-generation-of-mayors" class="section-name selfRef">Key Generation of MayoRS</a>
+        </h3>
+<p id="appendix-A.4-1">The key generation algorithm takes no input and outputs a verification key <code>rvk = P</code> and a signing key <code>rsk = (P, tp)</code>.<a href="#appendix-A.4-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.4-2">
+<pre>
+MayoRS.KeyGen() -&gt; (rvk, rsk):
+    Output:
+        A public key rvk and a secret key rsk.
+
+    # Generate P and a trapdoor tp:
+    (P, tp) := MayoTpdGen()
+
+    rvk := P
+    rsk := (P, tp)
+    return (rvk, rsk)
+</pre><a href="#appendix-A.4-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="ring-validation">
+<section id="appendix-A.5">
+        <h3 id="name-ring-validation">
+<a href="#appendix-A.5" class="section-number selfRef">A.5. </a><a href="#name-ring-validation" class="section-name selfRef">Ring Validation</a>
+        </h3>
+<p id="appendix-A.5-1"><code>CanonicalRing</code> validates and orders a pair of verification keys.<a href="#appendix-A.5-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.5-2">
+<pre>
+CanonicalRing((rvk_0, rvk_1)) -&gt; (P_0, P_1) or FAIL:
+    for rvk in (rvk_0, rvk_1):
+        if rvk is not a well-formed MAYO public key:
+            return FAIL
+
+    e0 := EncodePublicKey(rvk_0)
+    e1 := EncodePublicKey(rvk_1)
+
+    if e0 == e1:
+        return FAIL
+
+    if e0 &lt; e1 in lexicographic octet-string order:
+        return (rvk_0, rvk_1)
+
+    return (rvk_1, rvk_0)
+</pre><a href="#appendix-A.5-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.5-3">Lexicographic comparison treats each octet as an unsigned integer in <code>[0, 255]</code>.<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.5-4">A ring <span class="bcp14">MUST</span> contain exactly two distinct verification keys. The signature components <code>u_0</code> and <code>u_1</code> correspond to the keys <code>P_0</code> and <code>P_1</code> of the canonical ring. They do not necessarily correspond to the order in which the caller supplied the keys.<a href="#appendix-A.5-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="signature-generation-of-mayors">
+<section id="appendix-A.6">
+        <h3 id="name-signature-generation-of-may">
+<a href="#appendix-A.6" class="section-number selfRef">A.6. </a><a href="#name-signature-generation-of-may" class="section-name selfRef">Signature Generation of MayoRS</a>
+        </h3>
+<p id="appendix-A.6-1">The signature generation algorithm takes a signing key <code>rsk</code>, a message <code>msg</code> to be signed, two verification keys <code>rvk_0</code> and <code>rvk_1</code> as input and outputs a signature <code>sig = (salt, seed, u_0, u_1)</code>, or <code>FAIL</code> if the verification key corresponding to <code>rsk</code> is not a member of the ring.<a href="#appendix-A.6-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.6-2">
+<pre>
+MayoRS.Sign(rsk, msg, (rvk_0, rvk_1)) -&gt; sig or FAIL:
+    Input:
+        A secret key rsk = (P_signer, tp).
+        An octet-string message msg.
+        A pair of public keys (rvk_0, rvk_1).
+
+    Output:
+        A signature (salt, seed, u_0, u_1), or FAIL.
+
+    RL := CanonicalRing((rvk_0, rvk_1))
+    if RL == FAIL:
+        return FAIL
+
+    (P_0, P_1) := RL
+
+    if P_signer == P_0:
+        i := 0
+    else if P_signer == P_1:
+        i := 1
+    else:
+        return FAIL
+
+    j := 1 - i
+
+    salt := RandomOctets(salt_len)
+
+    # t is a random m-dimensional vector over F_q
+    t := RandomVectorFq(m)
+
+    ctx := (j, RL, msg, t)
+    if j == 0:
+        seed := HashSeed(0, RL, msg, t)
+        ctx := (0, seed, salt)
+    c_j := Hash(ctx)
+
+    # u_j is a random k*n-dimensional vector over F_q
+    u_j := RandomVectorFq(k*n)
+    ctx := (i, RL, msg, c_j + P_star_j(u_j))
+    if i == 0:
+        seed := HashSeed(ctx)
+        ctx := (0, seed, salt)
+
+    c_i := Hash(ctx)
+    u_i := MayoPreSmp(tp, t - c_i)
+    if u_i == FAIL:
+        return FAIL
+
+    sig := (salt, seed, u_0, u_1)
+    return sig
+</pre><a href="#appendix-A.6-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.6-3">If <code>MayoPreSmp</code> fails, <code>MayoRS.Sign</code> <span class="bcp14">MUST NOT</span> output a signature. A caller that invokes <code>MayoRS.Sign</code> again obtains an independent attempt with a fresh <code>salt</code>, a fresh <code>t</code> and a fresh <code>u_j</code>.<a href="#appendix-A.6-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="signature-verification-of-mayors">
+<section id="appendix-A.7">
+        <h3 id="name-signature-verification-of-m">
+<a href="#appendix-A.7" class="section-number selfRef">A.7. </a><a href="#name-signature-verification-of-m" class="section-name selfRef">Signature Verification of MayoRS</a>
+        </h3>
+<p id="appendix-A.7-1">The signature verification algorithm takes verification keys <code>rvk_0</code> and <code>rvk_1</code>, a message <code>msg</code>, and a signature <code>sig</code> as input and outputs <code>VALID</code> if the signature is accepted and <code>INVALID</code> otherwise.<a href="#appendix-A.7-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.7-2">
+<pre>
+MayoRS.Verify((rvk_0, rvk_1), msg, sig) -&gt; VALID or INVALID:
+    Input:
+        A pair of public keys (rvk_0, rvk_1).
+        An octet-string message msg.
+        A signature sig.
+
+    Output:
+        VALID or INVALID.
+
+    RL := CanonicalRing((rvk_0, rvk_1))
+    if RL == FAIL:
+        return INVALID
+
+    (P_0, P_1) := RL
+
+    if sig is not a tuple (salt, seed, u_0, u_1):
+        return INVALID
+
+    if salt is not an octet string of length salt_len:
+        return INVALID
+
+    if seed is not an octet string of length seed_len:
+        return INVALID
+
+    for u in (u_0, u_1):
+        if u is not a vector of k*n elements of F_q:
+            return INVALID
+
+    c_0 := Hash(0, seed, salt)
+    c_1 := Hash(1, RL, msg, c_0 + P_star_0(u_0))
+
+    if seed == HashSeed(0, RL, msg, c_1 + P_star_1(u_1)):
+        return VALID
+    else:
+        return INVALID
+</pre><a href="#appendix-A.7-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="correctness-of-mayors">
+<section id="appendix-A.8">
+        <h3 id="name-correctness-of-mayors">
+<a href="#appendix-A.8" class="section-number selfRef">A.8. </a><a href="#name-correctness-of-mayors" class="section-name selfRef">Correctness of MayoRS</a>
+        </h3>
+<p id="appendix-A.8-1">Let <code>sig = (salt, seed, u_0, u_1)</code> be a signature output by <code>MayoRS.Sign(rsk, msg, (rvk_0, rvk_1))</code>, and let <code>RL = (P_0, P_1)</code> be the canonical ring computed during signing.
+<code>CanonicalRing</code> is deterministic and does not depend on the order in which the caller supplies the keys. The verifier therefore computes the same <code>RL</code> and associates <code>u_0</code> and <code>u_1</code> with the same keys.<a href="#appendix-A.8-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.8-2">Signature generation succeeds only if <code>MayoPreSmp</code> does not return <code>FAIL</code>. In that case, the signer's component satisfies <code>P_star_i(u_i) = t - c_i</code>, which implies <code>c_i + P_star_i(u_i) = t</code>.
+Vector addition is performed over <code>F_q</code>. <code>Hash</code> and <code>HashSeed</code> are deterministic, so equal inputs give equal outputs.<a href="#appendix-A.8-2" class="pilcrow">¶</a></p>
+<p id="appendix-A.8-3">Case <code>i = 0</code> (and thus <code>j = 1</code>): Signature generation computes the following values:<a href="#appendix-A.8-3" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.8-4">
+<pre>
+c_1  = Hash(1, RL, msg, t)
+seed = HashSeed(0, RL, msg, c_1 + P_star_1(u_1))
+c_0  = Hash(0, seed, salt)
+P_star_0(u_0) = t - c_0
+</pre><a href="#appendix-A.8-4" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.8-5">Verification recomputes <code>c_0 = Hash(0, seed, salt)</code>, obtaining the same value. Since <code>c_0 + P_star_0(u_0) = t</code>, it then computes <code>c_1 = Hash(1, RL, msg, t)</code>, which equals the value computed during
+signing. The final comparison evaluates <code>HashSeed(0, RL, msg, c_1 + P_star_1(u_1))</code>, which is <code>seed</code> by definition.<a href="#appendix-A.8-5" class="pilcrow">¶</a></p>
+<p id="appendix-A.8-6">Case <code>i = 1</code> (and thus <code>j = 0</code>): Signature generation computes the following values:<a href="#appendix-A.8-6" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.8-7">
+<pre>
+seed = HashSeed(0, RL, msg, t)
+c_0  = Hash(0, seed, salt)
+c_1  = Hash(1, RL, msg, c_0 + P_star_0(u_0))
+P_star_1(u_1) = t - c_1
+</pre><a href="#appendix-A.8-7" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.8-8">Verification recomputes <code>c_0</code> and <code>c_1</code> from the same inputs and obtains the same values. Since <code>c_1 + P_star_1(u_1) = t</code>, the final comparison evaluates <code>HashSeed(0, RL, msg, t)</code>, which is <code>seed</code>.<a href="#appendix-A.8-8" class="pilcrow">¶</a></p>
+<p id="appendix-A.8-9">In both cases, the signature also passes the formatting checks: <code>salt</code> and <code>seed</code> have lengths <code>salt_len</code> and <code>seed_len</code>, and <code>u_0</code> and <code>u_1</code> are vectors of <code>k*n</code> elements of <code>F_q</code>. Moreover, <code>DecodeSignature(EncodeSignature(sig))</code> returns <code>sig</code>.<a href="#appendix-A.8-9" class="pilcrow">¶</a></p>
+<p id="appendix-A.8-10">Subject to correct execution of the underlying operations, every signature returned by <code>MayoRS.Sign</code> is accepted by <code>MayoRS.Verify</code>.
+Unlike FalconRS, MayoRS has no norm test. Correctness follows from the closure of the hash chain together with the exact preimage condition guaranteed by <code>MayoPreSmp</code>.<a href="#appendix-A.8-10" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="mayors-signature-encoding">
+<section id="appendix-A.9">
+        <h3 id="name-signature-encoding-2">
+<a href="#appendix-A.9" class="section-number selfRef">A.9. </a><a href="#name-signature-encoding-2" class="section-name selfRef">Signature Encoding</a>
+        </h3>
+<p id="appendix-A.9-1">The encoding of a signature <code>(salt, seed, u_0, u_1)</code> is an octet string of length <code>k * n + salt_len + seed_len = 677</code>.<a href="#appendix-A.9-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.9-2">
+<pre>
+EncodeSignature(salt, seed, u_0, u_1):
+
+    x := the vector of 2 * k * n elements of F_q that
+         consists of the elements of u_0 followed by
+         the elements of u_1
+
+    for idx = 0, ..., k * n - 1:
+        b[idx] := x[2 * idx] + 16 * x[2 * idx + 1]
+
+    return b[0] || ... || b[k * n - 1] || salt || seed
+
+DecodeSignature(enc):
+
+    Output:
+        A signature (salt, seed, u_0, u_1), or FAIL.
+
+    if the length of enc is not k * n + salt_len + seed_len:
+        return FAIL
+
+    for idx = 0, ..., k * n - 1:
+        x[2 * idx] := enc[idx] mod 16
+        x[2 * idx + 1] := floor(enc[idx] / 16)
+
+    u_0 := the first k * n elements of x
+    u_1 := the last k * n elements of x
+    salt := the next salt_len octets of enc
+    seed := the last seed_len octets of enc
+
+    return (salt, seed, u_0, u_1)
+</pre><a href="#appendix-A.9-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.9-3">Each element of <code>F_q</code> is an integer in <code>[0, 15]</code>, as in <span>[<a href="#MAYO" class="cite xref">MAYO</a>]</span>. <code>enc[idx]</code> is octet <code>idx</code> of <code>enc</code> as an integer in <code>[0, 255]</code>. The vector <code>x</code> has an even number of elements, so the encoding has no padding bits, and every octet string of the correct length decodes to exactly one signature.<a href="#appendix-A.9-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.9-4">A verifier that receives an encoded signature <span class="bcp14">MUST</span> reject it if <code>DecodeSignature</code> returns <code>FAIL</code>.<a href="#appendix-A.9-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="security-of-mayors">
+<section id="appendix-A.10">
+        <h3 id="name-security-of-mayors">
+<a href="#appendix-A.10" class="section-number selfRef">A.10. </a><a href="#name-security-of-mayors" class="section-name selfRef">Security of MayoRS</a>
+        </h3>
+<p id="appendix-A.10-1"><a href="#security-considerations" class="auto internal xref">Section 6</a> states the security properties of MayoRS.<a href="#appendix-A.10-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-B">
+      <h2 id="name-authors-addresses">
+<a href="#name-authors-addresses" class="section-name selfRef">Authors' Addresses</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Keitaro Hashimoto</span></div>
+<div dir="auto" class="left"><span class="org">AIST, Tokyo</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:keitaro.hashimoto@aist.go.jp" class="email">keitaro.hashimoto@aist.go.jp</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Shuichi Katsumata</span></div>
+<div dir="auto" class="left"><span class="org">PQShield</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:shuichi.katsumata@pqshield.com" class="email">shuichi.katsumata@pqshield.com</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Thom Wiggers</span></div>
+<div dir="auto" class="left"><span class="org">PQShield</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:thom@thomwiggers.nl" class="email">thom@thomwiggers.nl</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
