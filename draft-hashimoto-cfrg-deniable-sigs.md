@@ -9,7 +9,7 @@ number:
 date:
 consensus: true
 v: 3
-area: ""
+area: "IRTF"
 workgroup: "Crypto Forum"
 keyword:
  - deniable ring signatures
@@ -17,7 +17,7 @@ keyword:
  - post-quantum cryptography
 venue:
   group: "Crypto Forum"
-  type: ""
+  type: "Research Group"
   mail: "cfrg@ietf.org"
   arch: "https://mailarchive.ietf.org/arch/browse/cfrg"
   github: "kaminomisosiru/draft-deniable-sigs"
