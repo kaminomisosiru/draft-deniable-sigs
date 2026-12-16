@@ -21,7 +21,7 @@ venue:
   mail: "cfrg@ietf.org"
   arch: "https://mailarchive.ietf.org/arch/browse/cfrg"
   github: "kaminomisosiru/draft-deniable-sigs"
-  latest: "https://kaminomisosiru.github.io/draft-deniable-sigs/draft-hashimoto-cfrg-deniable-sigs.html"
+  latest: "https://keitaro-hashimoto.jp/draft-deniable-sigs/draft-hashimoto-cfrg-deniable-sigs.html"
 
 author:
  -
