@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T05:26:46.086547+00:00",
+  "timestamp": "2026-12-20T04:32:24.578125+00:00",
   "repo": "kaminomisosiru/draft-deniable-sigs",
   "labels": [
     {
@@ -54,6 +54,23 @@
       "color": "ffffff"
     }
   ],
-  "issues": [],
+  "issues": [
+    {
+      "number": 1,
+      "id": "I_kwDOWVgkBs8AAAABpr3j3g",
+      "title": "MayoRS Appendix A: missing profile choices and conflicting encodings in draft -00",
+      "url": "https://github.com/kaminomisosiru/draft-deniable-sigs/issues/1",
+      "state": "OPEN",
+      "author": "satokan",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "I built experimental Python and Rust implementations of MayoRS from [draft-hashimoto-cfrg-deniable-sigs-00](https://datatracker.ietf.org/doc/draft-hashimoto-cfrg-deniable-sigs/00/), using a [MAYO round-2 specification snapshot](https://pqmayo.org/assets/specs/mayo-round2.pdf) and the KNTW25 paper for the referenced operations. The five parameters `(n,m,o,k,q)=(69,69,9,9,16)` are explicitly in the I-D's Table 2; I did not select them to make the implementation work. I found the following points that prevent an independently reproducible MayoRS instance from those texts alone.\n\n1. **Hash input encoding (Appendix A.2, A.6\u2013A.7):** A.2 defines `Hash` using `EncodeRingContext` and `HashSeed` using `EncodeSeedContext`. However, Sign and Verify call `Hash(0, seed, salt)` on a seed-form tuple and `HashSeed(0, RL, msg, x)` on a ring-form tuple. The encoders as defined take the opposite tuple forms. The explanation after the definitions and the correctness argument in A.8 appear to support selecting the encoder by tuple form.\n2. **Degree-69 reduction polynomial and seed sizes (Table 2, Appendix A.3):** The degree-69 `f(z)` needed to construct `E` and evaluate `P_star` is not specified in the I-D or the MAYO round-2 parameter sets. The public-key and secret-key seed sizes needed by MayoTpdGen are also not fixed for this profile. The checked KNTW25 full paper (27 August 2025 version) describes the MayoRS operations abstractly and does not resolve these byte-level choices.\n3. **Compact-key encoding (Appendix A.2):** For odd `m=69` and `o=9`, applying MAYO round-2's per-vector `EncodeMatrices` literally gives `16 + 45*ceil(69/2) = 1591` bytes, whereas the I-D specifies a 1569-byte compact public key. Packing all 3105 field elements contiguously into nibbles gives `16 + ceil(3105/2) = 1569` bytes. The choice also affects how `P1` and `P2` are expanded from `seed_pk`, so it changes the resulting public map, not only the wire length.\n\nTo make a **local, non-normative** `MayoRS-RESOLVED` profile executable, I used 16/24-byte public/secret seeds, `f(z)=z^69+13z^2+2z+1` over GF(16), contiguous low/high nibble packing for `P1`, `P2`, and `P3`, and encoding selected by tuple form. The polynomial passed local irreducibility and `det Z(9x9) != 0` checks. With the same choices, Python and Rust implementations signed and verified for both signer positions and ring orders; fresh Python\u2192Rust and Rust\u2192Python signatures verified 10/10 each, and the Rust verifier accepted four valid and rejected four invalid Python vectors. Code, source attribution, limitations, and reproduction steps are in the [Rust repository README](https://github.com/satokan/deniable-rs-rust#readme); [cross-check output](https://github.com/satokan/deniable-rs-rust/blob/main/impl/cross_check_rust.out) is included.\n\nThese tests show agreement under **our shared choices**. They do not establish interoperability with an intended author implementation, I-D conformance at the ambiguous points, or that KNTW25's security estimates apply to this chosen polynomial and packing rule.\n\nCould you clarify the intended degree-69 `f(z)`, seed sizes, compact-key packing **including `P1`/`P2` expansion**, and the `Hash`/`HashSeed` encoder selection? Test vectors and security estimates for the fully specified `(69,69,9,9,16)` profile would let independent implementations check the result.\n",
+      "createdAt": "2026-12-18T01:50:44Z",
+      "updatedAt": "2026-12-18T01:50:44Z",
+      "closedAt": null,
+      "comments": []
+    }
+  ],
   "pulls": []
 }
